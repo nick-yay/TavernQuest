@@ -2,6 +2,7 @@ package com.tavernquest.service;
 
 import com.tavernquest.adventurer.Adventurer;
 import com.tavernquest.exception.AdventurerNotFoundException;
+import com.tavernquest.repository.AdventurerRepository;
 
 import org.springframework.stereotype.Service;
 
@@ -11,6 +12,12 @@ import java.util.Optional;
 
 @Service
 public class AdventurerService {
+    private final AdventurerRepository adventurerRepository;
+
+    public AdventurerService(AdventurerRepository adventurerRepository){
+        this.adventurerRepository = adventurerRepository;
+    } 
+
     private final List<Adventurer> adventurers = new ArrayList<>();
     private long id = 1L;
 
