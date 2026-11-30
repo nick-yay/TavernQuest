@@ -18,6 +18,9 @@ public class AdventurerService {
         this.adventurerRepository = adventurerRepository;
     } 
 
+    private final List<Adventurer> adventurers = new ArrayList<>();
+    private long id = 1L;
+
     public Adventurer createAdventurer(Adventurer adventurer) {
         
         return adventurerRepository.save(adventurer);

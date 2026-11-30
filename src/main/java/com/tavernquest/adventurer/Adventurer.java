@@ -90,12 +90,4 @@ public class Adventurer {
             level++;
         }
     }
-
-    public void startAMission(Mission mission){
-        if (missions.contains(mission)) {
-            throw new IllegalStateException("Mission already assigned");
-        }
-        missions.add(mission);
-        mission.assignAdventurer(this);
-    }
 }
