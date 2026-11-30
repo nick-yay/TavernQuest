@@ -1,7 +1,7 @@
-package TavernQuest;
+package com.tavernquest;
 
-import TavernQuest.adventurer.AdvClass;
-import TavernQuest.adventurer.Adventurer;
+import com.tavernquest.adventurer.AdvClass;
+import com.tavernquest.adventurer.Adventurer;
 
 public class Main {
     public static void main(String[] args){

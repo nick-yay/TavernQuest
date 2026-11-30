@@ -1,6 +1,6 @@
-package TavernQuest.mission;
+package com.tavernquest.mission;
 
-import TavernQuest.adventurer.Adventurer;
+import com.tavernquest.adventurer.Adventurer;
 import lombok.Getter;
 
 @Getter
