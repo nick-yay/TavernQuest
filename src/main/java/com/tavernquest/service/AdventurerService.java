@@ -1,6 +1,8 @@
 package com.tavernquest.service;
 
 import com.tavernquest.adventurer.Adventurer;
+import com.tavernquest.exception.AdventurerNotFoundException;
+
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -22,21 +24,24 @@ public class AdventurerService {
         return adventurers;
     }
 
-    public Optional<Adventurer> getAdventurerById(long id) {
+    public Adventurer getAdventurerById(long id) {
         return adventurers.stream()
                 .filter(a -> a.getId() == id)
-                .findFirst();
+                .findFirst()
+                .orElseThrow(() -> new AdventurerNotFoundException("Adventurer not found with id: "+id));
     }
 
     public Adventurer updateAdventurer(long id, Adventurer putAdventurer){
-        Optional<Adventurer> adventurer = getAdventurerById(id);
+        Adventurer adventurer = getAdventurerById(id);
         putAdventurer.setId(id);
 
-        if (adventurer.isEmpty()){
-            throw new IllegalArgumentException("Invalid id");
-        }
-
-        adventurers.set(adventurers.indexOf(adventurer.get()), putAdventurer);
+        adventurers.set(adventurers.indexOf(adventurer), putAdventurer);
         return putAdventurer;
+    }
+
+    public void deleteAdventurer(long id){
+        Adventurer adventurer = getAdventurerById(id);
+
+        adventurers.remove(adventurer);
     }
 }

@@ -1,5 +1,5 @@
 package com.tavernquest.repository;
 
-public interface AdventurerRepository {
+public interface AdventurerRepository{
 
 }

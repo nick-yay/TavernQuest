@@ -3,12 +3,14 @@ package com.tavernquest.adventurer;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 
 @Getter
 public class Adventurer {
-    @NotBlank
+    @NotBlank(message = "Adventurer name cannot be null")
     private String name;
+    @NotNull(message = "Adventurer class cannot be null")
     private AdvClass advClass;
     private int level;
     private int experience;

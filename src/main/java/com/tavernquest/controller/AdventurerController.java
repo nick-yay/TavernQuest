@@ -3,11 +3,13 @@ package com.tavernquest.controller;
 import com.tavernquest.adventurer.Adventurer;
 import com.tavernquest.service.AdventurerService;
 import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping(("/api/adventurers"))
@@ -23,8 +25,10 @@ public class AdventurerController {
     }
 
     @PostMapping
-    public Adventurer postAdventurer(@RequestBody @Valid Adventurer adventurer){
-        return adventurerService.createAdventurer(adventurer);
+    public ResponseEntity<Adventurer> postAdventurer(@RequestBody @Valid Adventurer adventurer){
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(adventurerService.createAdventurer(adventurer));
     }
 
     @GetMapping("/status")
@@ -33,23 +37,20 @@ public class AdventurerController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Optional<Adventurer>> getAdventurerById(@PathVariable long id){
-        Optional<Adventurer> adventurer = adventurerService.getAdventurerById(id);
-
-        if (adventurer.isEmpty()){
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(adventurer);
+    public ResponseEntity<Adventurer> getAdventurerById(@PathVariable long id){
+        return ResponseEntity.ok(adventurerService.getAdventurerById(id));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<Adventurer> updateAdventurer(@PathVariable long id, @RequestBody Adventurer putAdventurer){
-        try{
-            return ResponseEntity.ok(adventurerService.updateAdventurer(id, putAdventurer));
-        }
-        catch (IllegalArgumentException e){
-            return ResponseEntity.notFound().build();
-        }
+
+        return ResponseEntity.ok(adventurerService.updateAdventurer(id, @RequestBody @Valid  putAdventurer));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteAdventurer(@PathVariable long id){
+        adventurerService.deleteAdventurer(id);
+
+        return ResponseEntity.noContent().build();
     }
 }
