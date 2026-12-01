@@ -1,7 +1,9 @@
 package com.tavernquest.adventurer;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.tavernquest.mission.Mission;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -9,6 +11,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -31,9 +34,10 @@ public class Adventurer {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @OneToMany(mappedBy = "adventurer")
+    private List<Mission> missions = new ArrayList<>();
 
-    @JsonCreator
-    public Adventurer(@JsonProperty("name") String name, @JsonProperty("advClass") AdvClass advClass) {
+    public Adventurer(String name, AdvClass advClass) {
         this.name = name;
         this.advClass = advClass;
         level = 1;
@@ -85,5 +89,13 @@ public class Adventurer {
             experience -= level * 100;
             level++;
         }
+    }
+
+    public void startAMission(Mission mission){
+        if (missions.contains(mission)) {
+            throw new IllegalStateException("Mission already assigned");
+        }
+        missions.add(mission);
+        mission.assignAdventurer(this);
     }
 }

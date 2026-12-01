@@ -23,9 +23,9 @@ class AdventurerTest {
     void shouldThrowExceptionWhenCompletingACompletedQuest(){
         Adventurer adventurer = new Adventurer("Gandalf", AdvClass.WIZARD);
         Mission mission = new Mission("Stop The Gobin Rampage",
-                "Kill the globlins attacking the village", 200, 200);
+                "Kill the globlins attacking the village", 200, 200, adventurer);
 
-        mission.complete(adventurer);
+        mission.complete();
 
         assertThrows(IllegalStateException.class, () -> mission.complete(adventurer));
     }
@@ -54,9 +54,9 @@ class AdventurerTest {
     void shouldBeLevel2With300GoldAnd100Experience(){
         Adventurer adventurer = new Adventurer("Frodo", AdvClass.WIZARD);
         Mission mission = new Mission("Scape from Sauron",
-                "Run as fast as you can to Gandalf", 200, 200);
+                "Run as fast as you can to Gandalf", 200, 200, adventurer);
 
-        mission.complete(adventurer);
+        mission.complete();
 
         assertEquals(2, adventurer.getLevel());
         assertEquals(300, adventurer.getGold());
@@ -74,9 +74,9 @@ class AdventurerTest {
     void shouldBeCompleted(){
         Adventurer adventurer = new Adventurer("Makarov", AdvClass.WARRIOR);
         Mission mission = new Mission("Kill the Alien Invasor",
-                "Kill the stranger", 50, 50);
+                "Kill the stranger", 50, 50, adventurer);
 
-        mission.complete(adventurer);
+        mission.complete();
 
         assertTrue(mission.isCompleted());
     }
@@ -85,9 +85,9 @@ class AdventurerTest {
     void shouldGainGoldOnlyOneTime(){
         Adventurer adventurer = new Adventurer("Uncle Max", AdvClass.WARRIOR);
         Mission mission = new Mission("Fix the plumbing",
-                "The toilet is flooded", 50, 50);
+                "The toilet is flooded", 50, 50, adventurer);
 
-        mission.complete(adventurer);
+        mission.complete();
 
         assertEquals(150, adventurer.getGold());
         assertThrows(IllegalStateException.class, () -> mission.complete(adventurer));

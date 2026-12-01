@@ -18,24 +18,20 @@ public class AdventurerService {
         this.adventurerRepository = adventurerRepository;
     } 
 
-    private final List<Adventurer> adventurers = new ArrayList<>();
-    private long id = 1L;
-
     public Adventurer createAdventurer(Adventurer adventurer) {
-        adventurer.setId(id++);
-        adventurers.add(adventurer);
-        return adventurer;
+        
+        return adventurerRepository.save(adventurer);
     }
 
     public List<Adventurer> getAdventurers() {
-        return adventurers;
+        return adventurerRepository.findAll();
     }
 
     public Adventurer getAdventurerById(long id) {
-        return adventurers.stream()
-                .filter(a -> a.getId() == id)
-                .findFirst()
-                .orElseThrow(() -> new AdventurerNotFoundException("Adventurer not found with id: "+id));
+        return adventurerRepository.findById(id)
+                .orElseThrow(() -> new AdventurerNotFoundException(
+                    "Adventurer not found with id: "+id
+                ));
     }
 
     public Adventurer updateAdventurer(long id, Adventurer putAdventurer){
@@ -44,12 +40,10 @@ public class AdventurerService {
         adventurer.setName(putAdventurer.getName());
         adventurer.setAdvClass(putAdventurer.getAdvClass());
 
-        return putAdventurer;
+        return adventurerRepository.save(adventurer);
     }
 
     public void deleteAdventurer(long id){
-        Adventurer adventurer = getAdventurerById(id);
-
-        adventurers.remove(adventurer);
+        adventurerRepository.delete(getAdventurerById(id));
     }
 }

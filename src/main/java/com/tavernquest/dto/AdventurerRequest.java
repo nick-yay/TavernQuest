@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull;
 
 public record AdventurerRequest(
     @NotBlank(message = "Adventurer name cannot be null")
-    private String name,
+    String name,
     @NotNull (message = "Adventurer class cannot be null")
-    private AdvClass advClass
+    AdvClass advClass
 ){}
