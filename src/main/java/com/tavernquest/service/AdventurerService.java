@@ -33,9 +33,10 @@ public class AdventurerService {
 
     public Adventurer updateAdventurer(long id, Adventurer putAdventurer){
         Adventurer adventurer = getAdventurerById(id);
-        putAdventurer.setId(id);
+        
+        adventurer.setName(putAdventurer.getName());
+        adventurer.setAdvClass(putAdventurer.getAdvClass());
 
-        adventurers.set(adventurers.indexOf(adventurer), putAdventurer);
         return putAdventurer;
     }
 

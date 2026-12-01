@@ -2,20 +2,35 @@ package com.tavernquest.adventurer;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
+@NoArgsConstructor 
 @Getter
+@Entity 
+@Table(name = "adventurers")
 public class Adventurer {
     @NotBlank(message = "Adventurer name cannot be null")
     private String name;
     @NotNull(message = "Adventurer class cannot be null")
+    @Enumerated(EnumType.STRING)
     private AdvClass advClass;
     private int level;
     private int experience;
     private int gold;
-    private long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     @JsonCreator
     public Adventurer(@JsonProperty("name") String name, @JsonProperty("advClass") AdvClass advClass) {
@@ -50,6 +65,14 @@ public class Adventurer {
 
     public void setId(long id){
         this.id = id;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setAdvClass(AdvClass advClass) {
+        this.advClass = advClass;
     }
 
     public void gainExperience(int amount) {
