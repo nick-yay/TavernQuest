@@ -1,18 +1,27 @@
 package com.tavernquest.adventurer;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 
 @Getter
 public class Adventurer {
+    @NotBlank
     private String name;
     private AdvClass advClass;
-    private int level = 1;
-    private int experience = 0;
-    private int gold = 100;
+    private int level;
+    private int experience;
+    private int gold;
+    private long id;
 
-    public Adventurer(String name, AdvClass advClass) {
+    @JsonCreator
+    public Adventurer(@JsonProperty("name") String name, @JsonProperty("advClass") AdvClass advClass) {
         this.name = name;
         this.advClass = advClass;
+        level = 1;
+        experience = 0;
+        gold = 100;
     }
 
     @Override
@@ -35,6 +44,10 @@ public class Adventurer {
 
     public int requiredExperience() {
         return (level * 100) - experience;
+    }
+
+    public void setId(long id){
+        this.id = id;
     }
 
     public void gainExperience(int amount) {
