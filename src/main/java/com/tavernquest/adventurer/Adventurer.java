@@ -35,7 +35,7 @@ public class Adventurer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @OneToMany(mappedBy = "adventurer")
-    private List<Mission> missions = new ArrayList<>();
+    private final List<Mission> missions = new ArrayList<>();
 
     public Adventurer(String name, AdvClass advClass) {
         this.name = name;
