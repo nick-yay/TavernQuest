@@ -1,11 +1,13 @@
 package com.tavernquest;
-import com.tavernquest.adventurer.AdvClass;
-import com.tavernquest.adventurer.Adventurer;
-import com.tavernquest.mission.Mission;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import static org.junit.jupiter.api.Assertions.*;
+import com.tavernquest.adventurer.AdvClass;
+import com.tavernquest.adventurer.Adventurer;
+import com.tavernquest.mission.Mission;
 @SpringBootTest
 class AdventurerTest {
 
@@ -27,7 +29,7 @@ class AdventurerTest {
 
         mission.complete();
 
-        assertThrows(IllegalStateException.class, () -> mission.complete(adventurer));
+        assertThrows(IllegalStateException.class, () -> mission.complete());
     }
 
     @Test
@@ -90,7 +92,7 @@ class AdventurerTest {
         mission.complete();
 
         assertEquals(150, adventurer.getGold());
-        assertThrows(IllegalStateException.class, () -> mission.complete(adventurer));
+        assertThrows(IllegalStateException.class, () -> mission.complete());
         assertEquals(150, adventurer.getGold());
     }
 

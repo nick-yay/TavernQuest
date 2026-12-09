@@ -23,13 +23,23 @@ public class GlobalExceptionHandler {
                 .body(errorResponse);
     }
 
+    @ExceptionHandler(MissionNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleMissionNotFoundException(MissionNotFoundException exception){
+        ErrorResponse errorResponse = new ErrorResponse(ZonedDateTime.now(), 
+                HttpStatus.NOT_FOUND.value(), "Not Found", exception.getMessage());
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(errorResponse);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception){
         String message = exception.getBindingResult()
                 .getFieldErrors()
                 .stream()
                 .map(error -> error.getDefaultMessage())
-                .collect(Collectors.joining("; "))
+                .collect(Collectors.joining("; "));
         ErrorResponse errorResponse = new ErrorResponse(ZonedDateTime.now(),
                 HttpStatus.BAD_REQUEST.value(), "Bad Request", message);
 

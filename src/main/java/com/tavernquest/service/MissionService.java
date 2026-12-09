@@ -1,5 +1,7 @@
 package com.tavernquest.service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
 import com.tavernquest.adventurer.Adventurer;
@@ -7,9 +9,9 @@ import com.tavernquest.exception.AdventurerNotFoundException;
 import com.tavernquest.mission.Mission;
 import com.tavernquest.repository.AdventurerRepository;
 import com.tavernquest.repository.MissionRepository;
+import com.tavernquest.exception.MissionNotFoundException;
 
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
 
 @Service
 public class MissionService {
@@ -20,6 +22,18 @@ public class MissionService {
         this.missionRepository = missionRepository;
         this.adventurerRepository = adventurerRepository;
     }
+    
+    public List<Mission> getMissions(){
+        return missionRepository.findAll();
+    }
+
+    public Mission getById(long id){
+        return missionRepository.findById(id)
+                .orElseThrow(() -> new MissionNotFoundException(
+                    "Mission not found with id: "+id
+                ));
+    }
+
     @Transactional
     public Mission createMission(
             String name,
