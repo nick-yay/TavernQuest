@@ -1,6 +1,7 @@
 package com.tavernquest.service;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 
@@ -30,7 +31,7 @@ public class MissionService {
     public Mission getById(long id){
         return missionRepository.findById(id)
                 .orElseThrow(() -> new MissionNotFoundException(
-                    "Mission not found with id: "+id
+                    "Mission not found with id: " + id
                 ));
     }
 
@@ -57,5 +58,22 @@ public class MissionService {
         adventurer.startAMission(mission);
 
         return missionRepository.save(mission);
+    }
+
+    @Transactional
+    public Mission completeMission(Long id){
+        Mission mission = getById(id);
+
+        mission.complete();
+
+        return mission;
+    }
+
+    public List<Mission> getMissionsByAdventurerId(Long id){
+        if (!adventurerRepository.existsById(id)){
+            throw new AdventurerNotFoundException("Adventurer not found with id:" + id);
+        }
+
+        return missionRepository.findByAdventurer_Id(id);
     }
 }

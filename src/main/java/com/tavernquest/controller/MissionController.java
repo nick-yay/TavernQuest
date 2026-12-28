@@ -5,18 +5,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.tavernquest.dto.MissionRequest;
 import com.tavernquest.dto.MissionResponse;
 import com.tavernquest.mission.Mission;
-import com.tavernquest.repository.MissionRepository;
 import com.tavernquest.service.MissionService;
 
 import jakarta.validation.Valid;
@@ -30,22 +24,25 @@ public class MissionController {
         this.missionService = missionService;
     }
 
+    private MissionResponse toResponse(Mission mis){
+        return new MissionResponse(
+                mis.getId(),
+                mis.getName(),
+                mis.getDescription(),
+                mis.getExperienceReward(),
+                mis.getGoldReward(),
+                mis.getAdventurer().getId(),
+                mis.isCompleted()
+        );
+    }
+
     @GetMapping
     public ResponseEntity<List<MissionResponse>> getAllMissions(){
         List<MissionResponse> missions =
                 missionService.getMissions()
                 .stream()
-                .map(
-                        mis -> new MissionResponse(
-                                mis.getId(),
-                                mis.getName(),
-                                mis.getDescription(),
-                                mis.getExperienceReward(),
-                                mis.getGoldReward(),
-                                mis.getAdventurer().getId()
-                        )
-                )
-                .collect(Collectors.toList());
+                .map(this::toResponse)
+                .toList();
 
         return ResponseEntity.ok(missions);
     }
@@ -54,16 +51,7 @@ public class MissionController {
     public ResponseEntity<MissionResponse> getMissionById(@PathVariable Long id){
         Mission mission = missionService.getById(id);
 
-        MissionResponse response = new MissionResponse(
-                mission.getId(),
-                mission.getName(),
-                mission.getDescription(),
-                mission.getExperienceReward(),
-                mission.getGoldReward(), 
-                mission.getAdventurer().getId()
-        );
-
-        return ResponseEntity.ok(response)
+        return ResponseEntity.ok(toResponse(mission));
     }
 
     @PostMapping
@@ -85,13 +73,13 @@ public class MissionController {
                 .toUri();
 
         return ResponseEntity.created(uri)
-                .body(new MissionResponse(
-                        createdMission.getId(),
-                        createdMission.getName(),
-                        createdMission.getDescription(),
-                        createdMission.getExperienceReward(),
-                        createdMission.getGoldReward(),
-                        createdMission.getAdventurer().getId()
-                ));
+                .body(toResponse(createdMission));
     }
+
+    @PatchMapping("/{id}/complete")
+    public ResponseEntity<MissionResponse> completeMission(@PathVariable Long id){
+
+        return ResponseEntity.ok(toResponse(missionService.completeMission(id)));
+    }
+
 }
