@@ -6,5 +6,6 @@ public record MissionResponse(
     String description,
     int experienceReward,
     int goldReward,
-    Long adventurerId
+    Long adventurerId,
+    boolean completed
 ) {}

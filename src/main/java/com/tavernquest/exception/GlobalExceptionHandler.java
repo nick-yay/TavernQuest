@@ -3,6 +3,7 @@ package com.tavernquest.exception;
 import java.time.ZonedDateTime;
 import java.util.stream.Collectors;
 
+import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -13,24 +14,35 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice 
 public class GlobalExceptionHandler {
 
+    private ResponseEntity<ErrorResponse> buildErrorResponse(HttpStatus status, String message){
+        ErrorResponse errorResponse = new ErrorResponse(
+                ZonedDateTime.now(),
+                status.value(),
+                status.getReasonPhrase(),
+                message
+        );
+
+        return ResponseEntity
+                .status(status)
+                .body(errorResponse);
+    }
+
     @ExceptionHandler(AdventurerNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleAdventurerNotFoundException(AdventurerNotFoundException exception){
-        ErrorResponse errorResponse = new ErrorResponse(ZonedDateTime.now(),
-                HttpStatus.NOT_FOUND.value(), "Not Found", exception.getMessage());
-        
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body(errorResponse);
+
+        return buildErrorResponse(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
     @ExceptionHandler(MissionNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleMissionNotFoundException(MissionNotFoundException exception){
-        ErrorResponse errorResponse = new ErrorResponse(ZonedDateTime.now(), 
-                HttpStatus.NOT_FOUND.value(), "Not Found", exception.getMessage());
 
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body(errorResponse);
+        return buildErrorResponse(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(MissionAlreadyCompletedException.class)
+    public ResponseEntity<ErrorResponse> handleMissionAlreadyCompletedException(MissionAlreadyCompletedException exception){
+
+        return buildErrorResponse(HttpStatus.CONFLICT, exception.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -38,24 +50,15 @@ public class GlobalExceptionHandler {
         String message = exception.getBindingResult()
                 .getFieldErrors()
                 .stream()
-                .map(error -> error.getDefaultMessage())
+                .map(DefaultMessageSourceResolvable::getDefaultMessage)
                 .collect(Collectors.joining("; "));
-        ErrorResponse errorResponse = new ErrorResponse(ZonedDateTime.now(),
-                HttpStatus.BAD_REQUEST.value(), "Bad Request", message);
 
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(errorResponse);
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, message);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadableException(HttpMessageNotReadableException exception){
-        String message = "Invalid request body. Check the JSON format and field values.";
-        ErrorResponse errorResponse = new ErrorResponse(ZonedDateTime.now(),
-                HttpStatus.BAD_REQUEST.value(), "Bad Request", message);
+    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadableException(){
 
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(errorResponse);
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, "Invalid request body. Check the JSON format and field values.");
     }
 }

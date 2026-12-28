@@ -4,6 +4,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.tavernquest.mission.Mission;
 
-public interface MissionRepository extends JpaRepository<Mission, Long>{
+import java.util.List;
 
+public interface MissionRepository extends JpaRepository<Mission, Long>{
+    List<Mission> findByAdventurer_Id(Long id);
 }
