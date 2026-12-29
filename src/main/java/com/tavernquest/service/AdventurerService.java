@@ -46,6 +46,7 @@ public class AdventurerService {
         return adventurer;
     }
 
+    @Transactional
     public void deleteAdventurer(long id) {
         adventurerRepository.delete(getAdventurerById(id));
     }

@@ -87,5 +87,5 @@ public class Adventurer {
 
     public void removeMissionReference(Mission mission) {
     missions.remove(mission);
-}
+    }
 }
