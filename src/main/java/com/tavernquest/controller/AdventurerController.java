@@ -53,12 +53,11 @@ public class AdventurerController {
 
     @Operation(summary = "Lista missões de um aventureiro", description = "Retorna as missões associadas ao aventureiro informado pelo ID.")
     @GetMapping("/{id}/missions")
-    public ResponseEntity<List<MissionResponse>> getMissions(
-            @PathVariable Long id) {
+    public ResponseEntity<Page<MissionResponse>> getMissions(
+            @PathVariable Long id, @PageableDefault(size = 10) Pageable pageable) {
 
-        List<MissionResponse> missions = missionService
-                .getMissionsByAdventurerId(id)
-                .stream()
+        Page<MissionResponse> missions = missionService
+                .getMissionsByAdventurerId(id, pageable)
                 .map(mis -> new MissionResponse(
                         mis.getId(),
                         mis.getName(),
@@ -67,8 +66,7 @@ public class AdventurerController {
                         mis.getGoldReward(),
                         mis.getAdventurer().getId(),
                         mis.isCompleted()
-                ))
-                .toList();
+                ));
 
         return ResponseEntity.ok(missions);
     }

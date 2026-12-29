@@ -56,16 +56,6 @@ public class MissionController {
         return ResponseEntity.ok(missions);
     }
 
-    @Operation(summary = "Busca missões pelo ID do aventureiro", description = "Retorna uma lista paginada com os dados das missões daquele aventureiro")
-    @GetMapping("/{adventurerId}")
-    public ResponseEntity<Page<MissionResponse>> getMissionsByAdventurerId(@PathVariable long adventurerId, @PageableDefault(size = 10) Pageable pageable){
-        Page<MissionResponse> missions = missionService
-            .getMissionsByAdventurerId(adventurerId, pageable)
-            .map(MissionMapper::toResponse);
-        
-        return ResponseEntity.ok(missions);
-    }
-
     @Operation(summary = "Busca uma missão pelo ID", description = "Retorna os dados da missão correspondente ao ID informado.")
     @GetMapping("/{id}")
     public ResponseEntity<MissionResponse> getMissionById(@PathVariable Long id) {
