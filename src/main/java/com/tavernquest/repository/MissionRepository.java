@@ -8,4 +8,5 @@ import java.util.List;
 
 public interface MissionRepository extends JpaRepository<Mission, Long>{
     List<Mission> findByAdventurer_Id(Long id);
+    List<Mission> findByCompleted(boolean completed);
 }

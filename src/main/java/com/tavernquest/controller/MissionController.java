@@ -25,15 +25,19 @@ public class MissionController {
     }
 
     @GetMapping
-    public ResponseEntity<List<MissionResponse>> getAllMissions(){
-        List<MissionResponse> missions =
-                missionService.getMissions()
+    public ResponseEntity<List<MissionResponse>> getAllMissions(
+            @RequestParam(value = "completed", required = false)
+            Boolean completed) {
+
+        List<MissionResponse> missions = missionService
+                .getMissions(completed)
                 .stream()
                 .map(MissionMapper::toResponse)
                 .toList();
 
         return ResponseEntity.ok(missions);
     }
+
 
     @GetMapping("/{id}")
     public ResponseEntity<MissionResponse> getMissionById(@PathVariable Long id){
