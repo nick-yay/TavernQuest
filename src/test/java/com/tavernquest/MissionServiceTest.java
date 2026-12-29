@@ -8,7 +8,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -17,9 +16,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.never;
+import org.mockito.invocation.Invocation;
 
 import com.tavernquest.adventurer.AdvClass;
 import com.tavernquest.adventurer.Adventurer;
+import com.tavernquest.exception.AdventurerNotFoundException;
 import com.tavernquest.exception.MissionAlreadyCompletedException;
 import com.tavernquest.exception.MissionNotFoundException;
 import com.tavernquest.mission.Mission;
@@ -40,12 +41,12 @@ class MissionServiceTest {
     private MissionService missionService;
 
     @BeforeEach
-    void setUp(){
+    void setUp() {
         missionService = new MissionService(missionRepository, adventurerRepository);
     }
 
     @Test
-    void cancelMission_deletePendingMission(){
+    void cancelMission_deletePendingMission() {
         Long id = 1L;
         Adventurer adventurer = mock(Adventurer.class);
         Mission mission;
@@ -65,33 +66,32 @@ class MissionServiceTest {
     }
 
     @Test
-    void cancelMission_throwWhenCompleted(){
+    void cancelMission_throwWhenCompleted() {
         Long id = 1L;
         Adventurer adventurer = mock(Adventurer.class);
 
         Mission mission = new Mission(
-            "Reach the sky",
-            "Row Row Row Row Fight the Powa",
-            500,
-            250,
-            adventurer
+                "Reach the sky",
+                "Row Row Row Row Fight the Powa",
+                500,
+                250,
+                adventurer
         );
 
         mission.complete();
 
         when(missionRepository.findById(id)).thenReturn(Optional.of(mission));
 
-
-        assertThrows(MissionAlreadyCompletedException.class, 
-            () -> missionService.cancelMission(id));
+        assertThrows(MissionAlreadyCompletedException.class,
+                () -> missionService.cancelMission(id));
 
         verify(missionRepository, never()).delete(mission);
     }
 
     @Test
-    void cancelMission_throwsWhenNotExist(){
+    void cancelMission_throwsWhenNotExist() {
         Long id = 0L;
-        
+
         when(missionRepository.findById(id)).thenReturn(Optional.empty());
 
         assertThrows(MissionNotFoundException.class, () -> missionService.cancelMission(id));
@@ -100,25 +100,191 @@ class MissionServiceTest {
     }
 
     @Test
-    void completeMission_setCompletedTrueAndUpdateAdventurerStats(){
+    void completeMission_setCompletedTrueAndUpdateAdventurerStats() {
         Long id = 1L;
 
         Adventurer adventurer = new Adventurer("Legolas", AdvClass.ARCHER);
         Mission mission = new Mission(
-            "Kill Sauron",
-            "Destroy the One Ring and kill his master",
-            150,
-            200,
-            adventurer
+                "Kill Sauron",
+                "Destroy the One Ring and kill his master",
+                150,
+                200,
+                adventurer
         );
 
         when(missionRepository.findById(id)).thenReturn(Optional.of(mission));
-        
+
         Mission completedMission = missionService.completeMission(id);
 
         assertTrue(completedMission.isCompleted());
         assertEquals(2, adventurer.getLevel());
         assertEquals(50, adventurer.getExperience());
         assertEquals(300, adventurer.getGold());
+    }
+
+    @Test
+    void updateMission_shouldUpdateTheData() {
+        Long id = 1L;
+        Long adventurerId = 2L;
+
+        Adventurer adventurer = mock(Adventurer.class);
+        when(adventurer.getId()).thenReturn(adventurerId);
+
+        Mission mission = new Mission(
+                "Kill Sauron",
+                "Destroy the One Ring and kill his master",
+                150,
+                200,
+                adventurer
+        );
+
+        when(missionRepository.findById(id)).thenReturn(Optional.of(mission));
+        when(adventurerRepository.findById(adventurerId)).thenReturn(Optional.of(adventurer));
+
+        Mission updatedMission = missionService.updateMission(
+                id,
+                "Kill the Goblins",
+                "Defeat the little ones",
+                50,
+                100,
+                adventurerId
+        );
+
+        assertEquals("Kill the Goblins", updatedMission.getName());
+        assertEquals("Defeat the little ones", updatedMission.getDescription());
+        assertEquals(50, updatedMission.getExperienceReward());
+        assertEquals(100, updatedMission.getGoldReward());
+        assertEquals(adventurerId, updatedMission.getAdventurer().getId());
+    }
+
+    @Test
+    void updateMission_throwsWhenMissionIsCompleted() {
+        Long id = 1L;
+        Long adventurerId = 2L;
+
+        Adventurer adventurer = new Adventurer("Gandalf", AdvClass.WIZARD);
+
+        Mission mission = new Mission(
+                "Kill Sauron",
+                "Destroy the One Ring and kill his master",
+                150,
+                200,
+                adventurer
+        );
+
+        when(missionRepository.findById(id)).thenReturn(Optional.of(mission));
+
+        missionService.completeMission(id);
+
+        assertThrows(MissionAlreadyCompletedException.class,
+                () -> missionService.updateMission(
+                        id,
+                        "Kill the Goblins",
+                        "Defeat the little ones",
+                        50,
+                        100,
+                        adventurerId
+                ));
+    }
+
+    @Test
+    void updateMission_throwsWhenCannotFindAdventurer() {
+        Long id = 1L;
+        Long adventurerId = 2L;
+        Mission mission = mock(Mission.class);
+
+        when(missionRepository.findById(id)).thenReturn(Optional.of(mission));
+        when(adventurerRepository.findById(adventurerId)).thenReturn(Optional.empty());
+
+        assertThrows(AdventurerNotFoundException.class,
+                () -> missionService.updateMission(
+                        id,
+                        "Kill the Goblins",
+                        "Defeat the little ones",
+                        50,
+                        100,
+                        adventurerId
+                )
+        );
+        assertEquals(null, mission.getName());
+    }
+
+    @Test
+    void updateMission_throwsWhenCannotFindMission() {
+        Long id = 1L;
+        Long adventurerId = 2L;
+
+        when(missionRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertThrows(
+                MissionNotFoundException.class,
+                () -> missionService.updateMission(
+                        id, "Kill the Goblins", "Defeat the little ones",
+                        50, 100, adventurerId
+                )
+        );
+
+        verify(adventurerRepository, never()).findById(adventurerId);
+    }
+
+    @Test
+    void createMission_throwsWhenAdventurerNotFound() {
+        Long id = 1L;
+        when(adventurerRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertThrows(AdventurerNotFoundException.class,
+                () -> missionService.createMission(
+                        "Kill the Goblins",
+                        "Defeat the little ones",
+                        50,
+                        100,
+                        id
+                ));
+        verify(missionRepository, never()).save(any(Mission.class));
+    }
+
+    @Test
+    void createMission_Created() {
+        Long id = 1L;
+        Adventurer adventurer = new Adventurer("Aragorn", AdvClass.WARRIOR);
+        Mission mission;
+        when(adventurerRepository.findById(id)).thenReturn(Optional.of(adventurer));
+        when(missionRepository.save(any(Mission.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        mission = missionService.createMission(
+                "Kill the Goblins",
+                "Defeat the little ones",
+                50,
+                100,
+                id
+        );
+
+        assertEquals(adventurer, mission.getAdventurer());
+        assertTrue(adventurer.getMissions().contains(mission));
+        verify(missionRepository).save(mission);
+    }
+    
+    @Test
+    void missionComplete_doubleCompletion(){
+        Long id = 1L;
+        
+        Adventurer adventurer = new Adventurer("Aragorn", AdvClass.WARRIOR);
+
+        Mission mission = new Mission(
+            "Walk the dog",
+            "Try going to the park with him",
+            100,
+            50,
+            adventurer
+        );
+
+        when(missionRepository.findById(id)).thenReturn(Optional.of(mission));
+
+        missionService.completeMission(id);
+
+        assertThrows(MissionAlreadyCompletedException.class, () -> missionService.completeMission(id));
+        assertEquals(0, adventurer.getExperience());
+        assertEquals(2, adventurer.getLevel());
+        assertEquals(150, adventurer.getGold());
     }
 }
