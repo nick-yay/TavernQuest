@@ -1,5 +1,7 @@
 package com.tavernquest.mission;
 
+import java.util.Objects;
+
 import com.tavernquest.adventurer.Adventurer;
 import com.tavernquest.exception.MissionAlreadyCompletedException;
 
@@ -63,6 +65,7 @@ public class Mission {
     }
 
     public void assignAdventurer(Adventurer newAdventurer) {
+        Objects.requireNonNull(newAdventurer, "Adventurer cannot be null");
         if (this.adventurer == newAdventurer){
             newAdventurer.addMissionReference(this);
             return;
