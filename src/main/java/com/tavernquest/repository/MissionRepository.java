@@ -6,7 +6,10 @@ import com.tavernquest.mission.Mission;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 public interface MissionRepository extends JpaRepository<Mission, Long>{
     List<Mission> findByAdventurer_Id(Long id);
-    List<Mission> findByCompleted(boolean completed);
+    Page<Mission> findByCompleted(boolean completed, Pageable pageable);
 }

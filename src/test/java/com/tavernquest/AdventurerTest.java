@@ -8,6 +8,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import com.tavernquest.adventurer.AdvClass;
 import com.tavernquest.adventurer.Adventurer;
 import com.tavernquest.mission.Mission;
+import com.tavernquest.repository.MissionRepository;
+import com.tavernquest.service.MissionService;
 @SpringBootTest
 class AdventurerTest {
 
@@ -95,5 +97,4 @@ class AdventurerTest {
         assertThrows(IllegalStateException.class, () -> mission.complete());
         assertEquals(150, adventurer.getGold());
     }
-
 }

@@ -1,17 +1,18 @@
 package com.tavernquest.service;
 
 import java.util.List;
-import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 
 import com.tavernquest.adventurer.Adventurer;
 import com.tavernquest.exception.AdventurerNotFoundException;
+import com.tavernquest.exception.MissionAlreadyCompletedException;
+import com.tavernquest.exception.MissionNotFoundException;
 import com.tavernquest.mission.Mission;
 import com.tavernquest.repository.AdventurerRepository;
 import com.tavernquest.repository.MissionRepository;
-import com.tavernquest.exception.MissionNotFoundException;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import jakarta.transaction.Transactional;
 
 @Service
@@ -24,11 +25,11 @@ public class MissionService {
         this.adventurerRepository = adventurerRepository;
     }
     
-    public List<Mission> getMissions(Boolean completed){
+    public Page<Mission> getMissions(Boolean completed, Pageable pageable){
         if (completed==null) {
-            return missionRepository.findAll();
+            return missionRepository.findAll(pageable);
         }
-        return missionRepository.findByCompleted(completed);
+        return missionRepository.findByCompleted(completed, pageable);
     }
 
 
@@ -79,5 +80,32 @@ public class MissionService {
         }
 
         return missionRepository.findByAdventurer_Id(id);
+    }
+
+    @Transactional
+    public Mission updateMission(Long id, String name, String description, int experienceReward, int goldReward, Long adventurerId){
+        Mission mis = getById(id);
+
+        if(mis.isCompleted()){
+            throw new MissionAlreadyCompletedException("Cannot update a mission that's already completed");
+        }
+
+        mis.setName(name);
+        mis.setDescription(description);
+        mis.setExperienceReward(experienceReward);
+        mis.setGoldReward(goldReward);
+        mis.setAdventurer(adventurerRepository.findById(adventurerId).orElseThrow(() -> 
+            new AdventurerNotFoundException("Adventurer not found with id: " + adventurerId)));
+
+        return mis;
+    }
+
+    @Transactional
+    public void cancelMission(Long id){
+        Mission mission = getById(id);
+        if(mission.isCompleted()){
+            throw new MissionAlreadyCompletedException("Cannot cancel a mission that's already completed");
+        }
+        missionRepository.delete(mission);
     }
 }
