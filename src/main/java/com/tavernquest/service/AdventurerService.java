@@ -8,6 +8,8 @@ import com.tavernquest.adventurer.Adventurer;
 import com.tavernquest.exception.AdventurerNotFoundException;
 import com.tavernquest.repository.AdventurerRepository;
 
+import jakarta.transaction.Transactional;
+
 @Service
 public class AdventurerService {
 
@@ -16,9 +18,6 @@ public class AdventurerService {
     public AdventurerService(AdventurerRepository adventurerRepository) {
         this.adventurerRepository = adventurerRepository;
     }
-
-    private final List<Adventurer> adventurers = new ArrayList<>();
-    private long id = 1L;
 
     public Adventurer createAdventurer(Adventurer adventurer) {
         return adventurerRepository.save(adventurer);
@@ -35,13 +34,14 @@ public class AdventurerService {
                 ));
     }
 
+    @Transactional
     public Adventurer updateAdventurer(long id, Adventurer putAdventurer) {
         Adventurer adventurer = getAdventurerById(id);
 
         adventurer.setName(putAdventurer.getName());
         adventurer.setAdvClass(putAdventurer.getAdvClass());
 
-        return adventurerRepository.save(adventurer);
+        return adventurer;
     }
 
     public void deleteAdventurer(long id) {

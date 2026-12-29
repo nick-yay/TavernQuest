@@ -24,14 +24,18 @@ public class MissionService {
         this.adventurerRepository = adventurerRepository;
     }
     
-    public List<Mission> getMissions(){
-        return missionRepository.findAll();
+    public List<Mission> getMissions(Boolean completed){
+        if (completed==null) {
+            return missionRepository.findAll();
+        }
+        return missionRepository.findByCompleted(completed);
     }
 
-    public Mission getById(long id){
+
+    public Mission getById(long id) {
         return missionRepository.findById(id)
                 .orElseThrow(() -> new MissionNotFoundException(
-                    "Mission not found with id: " + id
+                        "Mission not found with id: " + id
                 ));
     }
 
