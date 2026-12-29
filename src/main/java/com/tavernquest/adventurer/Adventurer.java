@@ -36,7 +36,7 @@ public class Adventurer {
     private int experience = 0;
     private int gold = 100;
 
-    @OneToMany(mappedBy = "adventurer")
+    @OneToMany(mappedBy = "adventurer", cascade=CascadeType.REMOVE)
     private List<Mission> missions = new ArrayList<>();
 
     public Adventurer(String name, AdvClass advClass) {
@@ -76,7 +76,16 @@ public class Adventurer {
     }
 
     public void startAMission(Mission mission) {
-        missions.add(mission);
         mission.assignAdventurer(this);
     }
+
+    public void addMissionReference(Mission mission){
+        if(!missions.contains(mission)){
+            missions.add(mission);
+        }
+    }
+
+    public void removeMissionReference(Mission mission) {
+    missions.remove(mission);
+}
 }

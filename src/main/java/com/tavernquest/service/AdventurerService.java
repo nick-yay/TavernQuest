@@ -2,6 +2,8 @@ package com.tavernquest.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.tavernquest.adventurer.Adventurer;
@@ -23,8 +25,8 @@ public class AdventurerService {
         return adventurerRepository.save(adventurer);
     }
 
-    public List<Adventurer> getAdventurers() {
-        return adventurerRepository.findAll();
+    public Page<Adventurer> getAdventurers(Pageable pageable) {
+        return adventurerRepository.findAll(pageable);
     }
 
     public Adventurer getAdventurerById(long id) {
