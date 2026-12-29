@@ -74,12 +74,12 @@ public class MissionService {
         return mission;
     }
 
-    public List<Mission> getMissionsByAdventurerId(Long id){
+    public Page<Mission> getMissionsByAdventurerId(Long id, Pageable pageable){
         if (!adventurerRepository.existsById(id)){
             throw new AdventurerNotFoundException("Adventurer not found with id:" + id);
         }
 
-        return missionRepository.findByAdventurer_Id(id);
+        return missionRepository.findByAdventurer_Id(id, pageable);
     }
 
     @Transactional
