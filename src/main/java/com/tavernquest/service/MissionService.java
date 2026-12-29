@@ -19,12 +19,10 @@ import jakarta.transaction.Transactional;
 public class MissionService {
     private final MissionRepository missionRepository;
     private final AdventurerRepository adventurerRepository;
-    private final AdventurerService adventurerService;
 
-    public MissionService(MissionRepository missionRepository, AdventurerRepository adventurerRepository, AdventurerService adventurerService) {
+    public MissionService(MissionRepository missionRepository, AdventurerRepository adventurerRepository) {
         this.missionRepository = missionRepository;
         this.adventurerRepository = adventurerRepository;
-        this.adventurerService = adventurerService;
     }
     
     public Page<Mission> getMissions(Boolean completed, Pageable pageable){
@@ -96,7 +94,8 @@ public class MissionService {
         mis.setDescription(description);
         mis.setExperienceReward(experienceReward);
         mis.setGoldReward(goldReward);
-        mis.setAdventurer(adventurerService.getAdventurerById(adventurerId));
+        mis.setAdventurer(adventurerRepository.findById(adventurerId).orElseThrow(() -> 
+            new AdventurerNotFoundException("Adventurer not found with id: " + adventurerId)));
 
         return mis;
     }
