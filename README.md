@@ -1,12 +1,14 @@
 # TavernQuest API
 
-API REST para gerenciar aventureiros e missões de um RPG. O backend usa Java 21, Spring Boot, Spring Data JPA e PostgreSQL. Swagger UI permite explorar e chamar os endpoints pelo navegador.
+API REST para gerenciar aventureiros e missões de um RPG. O backend usa Java 21, Spring Boot, Spring Data JPA, Flyway e PostgreSQL. Swagger UI permite explorar e chamar os endpoints pelo navegador. Docker Compose pode iniciar a API e o banco juntos.
 
 ## Requisitos
 
 - Java 21
 - Maven Wrapper (`mvnw` / `mvnw.cmd`)
 - PostgreSQL
+
+Para executar com Docker Compose, também é necessário ter Docker Desktop com Docker Compose disponível.
 
 ## Executar com PostgreSQL
 
@@ -17,6 +19,36 @@ Crie o banco `tavernquest` e configure a URL, o usuário e a senha do PostgreSQL
 ```
 
 Não versione credenciais reais. Use variáveis de ambiente ou um arquivo local ignorado pelo Git.
+
+## Banco de dados e migrations
+
+O Flyway aplica as migrations SQL durante a inicialização da aplicação. Os arquivos ficam em `src/main/resources/db/migration` e seguem o padrão `V1__descricao.sql`, `V2__descricao.sql` e assim por diante. Depois que uma migration foi aplicada, crie outra versão para mudanças futuras; não altere uma migration já aplicada.
+
+O Hibernate usa `ddl-auto=validate` para conferir se as entidades correspondem ao schema. Em um banco vazio, a migration inicial cria as tabelas. Em um banco que já tinha tabelas antes da adoção do Flyway, confira a configuração de baseline e valide o schema existente antes de iniciar a aplicação.
+
+## Executar com Docker Compose
+
+Na raiz do projeto, crie um arquivo `.env` com as configurações locais do banco:
+
+```env
+DB_NAME=tavernquest
+DB_USERNAME=postgres
+DB_PASSWORD=defina_uma_senha_local
+```
+
+Não versione o arquivo `.env`; adicione-o ao `.gitignore`. Com o Docker Desktop aberto, inicie a API e o PostgreSQL:
+
+```bash
+docker compose up --build
+```
+
+A API fica disponível em `http://localhost:8080`. Para parar os containers sem remover os dados do banco:
+
+```bash
+docker compose down
+```
+
+O PostgreSQL usa um volume do Docker para persistir os dados entre inicializações. `docker compose down -v` também remove esse volume e apaga os dados locais.
 
 ## Swagger / OpenAPI
 
@@ -100,3 +132,7 @@ Para executar somente os testes de um serviço:
 ```
 
 Os testes que iniciam o contexto Spring precisam que a configuração de banco usada nos testes esteja disponível.
+
+## Integração contínua
+
+O workflow do GitHub Actions em `.github/workflows/ci.yml` executa a compilação e os testes em pushes e pull requests para `develop` e `master`. Ele inicia um PostgreSQL temporário para os testes; não usa o banco da máquina local.
