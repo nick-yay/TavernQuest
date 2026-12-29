@@ -62,8 +62,18 @@ public class Mission {
         this.adventurer = adventurer;
     }
 
-    public void assignAdventurer(Adventurer adventurer) {
-        this.adventurer = adventurer;
+    public void assignAdventurer(Adventurer newAdventurer) {
+        if (this.adventurer == newAdventurer){
+            newAdventurer.addMissionReference(this);
+            return;
+        }
+
+        if (this.adventurer != null){
+            this.adventurer.removeMissionReference(this);
+        }
+
+        this.adventurer = newAdventurer;
+        newAdventurer.addMissionReference(this);
     }
 
     public void complete() {

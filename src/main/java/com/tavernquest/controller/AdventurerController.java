@@ -11,12 +11,16 @@ import com.tavernquest.service.MissionService;
 
 import jakarta.validation.Valid;
 
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @RestController
 @RequestMapping("/api/adventurers")
@@ -34,13 +38,11 @@ public class AdventurerController {
     }
 
     @GetMapping
-    public ResponseEntity<List<AdventurerResponse>> getAllAdventurers() {
+    public ResponseEntity<Page<AdventurerResponse>> getAllAdventurers(@PageableDefault(size = 10) Pageable pageable) {
 
-        List<AdventurerResponse> adventurers = adventurerService
-                .getAdventurers()
-                .stream()
-                .map(AdventurerMapper::toResponse)
-                .toList();
+        Page<AdventurerResponse> adventurers = adventurerService
+                .getAdventurers(pageable)
+                .map(AdventurerMapper::toResponse);
 
         return ResponseEntity.ok(adventurers);
     }

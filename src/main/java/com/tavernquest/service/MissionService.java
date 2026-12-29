@@ -90,12 +90,15 @@ public class MissionService {
             throw new MissionAlreadyCompletedException("Cannot update a mission that's already completed");
         }
 
+        Adventurer newAdventurer = adventurerRepository.findById(adventurerId).orElseThrow(() -> 
+            new AdventurerNotFoundException("Adventurer not found with id: " + adventurerId
+            ));
+
         mis.setName(name);
         mis.setDescription(description);
         mis.setExperienceReward(experienceReward);
         mis.setGoldReward(goldReward);
-        mis.setAdventurer(adventurerRepository.findById(adventurerId).orElseThrow(() -> 
-            new AdventurerNotFoundException("Adventurer not found with id: " + adventurerId)));
+        mis.assignAdventurer(newAdventurer);
 
         return mis;
     }
