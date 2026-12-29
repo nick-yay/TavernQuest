@@ -1,46 +1,58 @@
 package com.tavernquest.mission;
 
 import com.tavernquest.adventurer.Adventurer;
+import com.tavernquest.exception.MissionAlreadyCompletedException;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Getter
-@NoArgsConstructor 
-@Entity 
+@NoArgsConstructor
+@Entity
 @Table(name = "missions")
 public class Mission {
+
     @NotBlank(message = "Mission name cannot be null")
     private String name;
+
     @NotBlank(message = "Mission description cannot be null")
     private String description;
-    @Positive(message = "Mission rewards must be positive") 
+
+    @Positive(message = "Mission rewards must be positive")
     private int experienceReward;
+
     @Positive(message = "Mission rewards must be positive")
     private int goldReward;
+
     private boolean completed = false;
-    @Id 
+
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @ManyToOne 
+
+    @ManyToOne
     @JoinColumn(name = "adventurer_id", nullable = false)
-    @NotNull 
+    @NotNull
     private Adventurer adventurer;
 
-    public Mission(String name, String description, int experienceReward, int goldReward, Adventurer adventurer) {
-        if(experienceReward <= 0 || goldReward <=0 ){
-            throw new IllegalArgumentException("Rewards must be positive");
+    public Mission(
+            String name,
+            String description,
+            int experienceReward,
+            int goldReward,
+            Adventurer adventurer) {
+
+        if (experienceReward <= 0 || goldReward <= 0) {
+            throw new IllegalArgumentException(
+                    "Rewards must be positive"
+            );
         }
+
         this.name = name;
         this.description = description;
         this.experienceReward = experienceReward;
@@ -48,19 +60,27 @@ public class Mission {
         this.adventurer = adventurer;
     }
 
-    public void assignAdventurer(Adventurer adventurer){
+    public void assignAdventurer(Adventurer adventurer) {
         this.adventurer = adventurer;
     }
 
-    public void complete(){
+    public void complete() {
+
         if (adventurer == null) {
-            throw new IllegalStateException("Mission has no assigned adventurer");
+            throw new IllegalStateException(
+                    "Mission has no assigned adventurer"
+            );
         }
+
         if (completed) {
-            throw new IllegalStateException("Mission already completed");
+            throw new MissionAlreadyCompletedException(
+                    "Mission already completed"
+            );
         }
+
         adventurer.gainExperience(experienceReward);
         adventurer.earnGold(goldReward);
+
         completed = true;
     }
 }

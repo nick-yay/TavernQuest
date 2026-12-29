@@ -4,8 +4,11 @@ import com.tavernquest.adventurer.Adventurer;
 import com.tavernquest.dto.AdventurerRequest;
 import com.tavernquest.dto.AdventurerResponse;
 import com.tavernquest.dto.MissionResponse;
+import com.tavernquest.mapper.AdventurerMapper;
+import com.tavernquest.mapper.MissionMapper;
 import com.tavernquest.service.AdventurerService;
 import com.tavernquest.service.MissionService;
+
 import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
@@ -18,61 +21,62 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/adventurers")
 public class AdventurerController {
+
     private final AdventurerService adventurerService;
     private final MissionService missionService;
 
-    public AdventurerController(AdventurerService adventurerService,
-                                MissionService missionService) {
+    public AdventurerController(
+            AdventurerService adventurerService,
+            MissionService missionService) {
+
         this.adventurerService = adventurerService;
         this.missionService = missionService;
     }
 
-    private AdventurerResponse toResponse(Adventurer adv){
-        return new AdventurerResponse(
-                adv.getId(),
-                adv.getName(),
-                adv.getAdvClass(),
-                adv.getLevel(),
-                adv.getExperience(),
-                adv.getGold()
-        );
-    }
-
     @GetMapping
     public ResponseEntity<List<AdventurerResponse>> getAllAdventurers() {
-        List<AdventurerResponse> adventurers = 
-                adventurerService.getAdventurers()
-                    .stream()
-                    .map(this::toResponse)
-                    .toList();
+
+        List<AdventurerResponse> adventurers = adventurerService
+                .getAdventurers()
+                .stream()
+                .map(AdventurerMapper::toResponse)
+                .toList();
+
         return ResponseEntity.ok(adventurers);
     }
 
     @GetMapping("/{id}/missions")
-    public ResponseEntity<List<MissionResponse>> getMissions(@PathVariable Long id){
-        List<MissionResponse> missions =
-                missionService.getMissionsByAdventurerId(id)
-                        .stream()
-                        .map(
-                                mis -> new MissionResponse(
-                                        mis.getId(),
-                                        mis.getName(),
-                                        mis.getDescription(),
-                                        mis.getExperienceReward(),
-                                        mis.getGoldReward(),
-                                        mis.getAdventurer().getId(),
-                                        mis.isCompleted()
-                                )
-                        )
-                        .toList();
+    public ResponseEntity<List<MissionResponse>> getMissions(
+            @PathVariable Long id) {
+
+        List<MissionResponse> missions = missionService
+                .getMissionsByAdventurerId(id)
+                .stream()
+                .map(mis -> new MissionResponse(
+                        mis.getId(),
+                        mis.getName(),
+                        mis.getDescription(),
+                        mis.getExperienceReward(),
+                        mis.getGoldReward(),
+                        mis.getAdventurer().getId(),
+                        mis.isCompleted()
+                ))
+                .toList();
 
         return ResponseEntity.ok(missions);
     }
 
     @PostMapping
-    public ResponseEntity<AdventurerResponse> postAdventurer(@RequestBody @Valid AdventurerRequest adventurerRequest) {
-        Adventurer adventurer = new Adventurer(adventurerRequest.name(), adventurerRequest.advClass());
-        Adventurer createdAdventurer = adventurerService.createAdventurer(adventurer);
+    public ResponseEntity<AdventurerResponse> postAdventurer(
+            @RequestBody @Valid AdventurerRequest adventurerRequest) {
+
+        Adventurer adventurer = new Adventurer(
+                adventurerRequest.name(),
+                adventurerRequest.advClass()
+        );
+
+        Adventurer createdAdventurer = adventurerService
+                .createAdventurer(adventurer);
 
         URI uri = ServletUriComponentsBuilder
                 .fromCurrentRequest()
@@ -80,9 +84,8 @@ public class AdventurerController {
                 .buildAndExpand(createdAdventurer.getId())
                 .toUri();
 
-        return ResponseEntity
-                .created(uri)
-                .body(toResponse(createdAdventurer));
+        return ResponseEntity.created(uri)
+                .body(AdventurerMapper.toResponse(createdAdventurer));
     }
 
     @GetMapping("/status")
@@ -91,24 +94,34 @@ public class AdventurerController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<AdventurerResponse> getAdventurerById(@PathVariable long id) {
+    public ResponseEntity<AdventurerResponse> getAdventurerById(
+            @PathVariable Long id) {
 
         Adventurer adventurer = adventurerService.getAdventurerById(id);
 
-        return ResponseEntity.ok(toResponse(adventurer));
+        return ResponseEntity.ok(AdventurerMapper.toResponse(adventurer));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<AdventurerResponse> updateAdventurer(@PathVariable long id, @RequestBody @Valid AdventurerRequest adventurerRequest) {
+    public ResponseEntity<AdventurerResponse> updateAdventurer(
+            @PathVariable Long id,
+            @RequestBody @Valid AdventurerRequest adventurerRequest) {
 
-        Adventurer adventurer = new Adventurer(adventurerRequest.name(), adventurerRequest.advClass());
-        Adventurer newAdventurer = adventurerService.updateAdventurer(id, adventurer);
+        Adventurer adventurer = new Adventurer(
+                adventurerRequest.name(),
+                adventurerRequest.advClass()
+        );
 
-        return ResponseEntity.ok(toResponse(newAdventurer));
+        Adventurer updatedAdventurer = adventurerService
+                .updateAdventurer(id, adventurer);
+
+        return ResponseEntity.ok(AdventurerMapper.toResponse(updatedAdventurer));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteAdventurer(@PathVariable long id) {
+    public ResponseEntity<Void> deleteAdventurer(
+            @PathVariable Long id) {
+
         adventurerService.deleteAdventurer(id);
 
         return ResponseEntity.noContent().build();
