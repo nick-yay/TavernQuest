@@ -27,8 +27,11 @@ import com.tavernquest.mapper.MissionMapper;
 import com.tavernquest.mission.Mission;
 import com.tavernquest.service.MissionService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
+@Tag(name = "Missions", description = "Criação e gerenciamento de missões")
 @RestController
 @RequestMapping("/api/missions")
 public class MissionController {
@@ -39,6 +42,7 @@ public class MissionController {
         this.missionService = missionService;
     }
 
+    @Operation(summary = "Lista missões", description = "Retorna as missões de forma paginada, com opção de filtrar pelo status de conclusão.")
     @GetMapping
     public ResponseEntity<Page<MissionResponse>> getAllMissions(
             @RequestParam(value = "completed", required = false) Boolean completed,
@@ -52,6 +56,7 @@ public class MissionController {
         return ResponseEntity.ok(missions);
     }
 
+    @Operation(summary = "Busca uma missão pelo ID", description = "Retorna os dados da missão correspondente ao ID informado.")
     @GetMapping("/{id}")
     public ResponseEntity<MissionResponse> getMissionById(@PathVariable Long id) {
         Mission mission = missionService.getById(id);
@@ -59,6 +64,7 @@ public class MissionController {
         return ResponseEntity.ok(MissionMapper.toResponse(mission));
     }
 
+    @Operation(summary = "Cria uma missão", description = "Cadastra uma nova missão com os dados enviados na requisição.")
     @PostMapping
     public ResponseEntity<MissionResponse> postMission(
             @RequestBody @Valid MissionRequest missionRequest) {
@@ -80,12 +86,14 @@ public class MissionController {
                 .body(MissionMapper.toResponse(createdMission));
     }
 
+    @Operation(summary = "Conclui uma missão", description = "Marca como concluída a missão correspondente ao ID informado.")
     @PatchMapping("/{id}/complete")
     public ResponseEntity<MissionResponse> completeMission(@PathVariable Long id) {
 
         return ResponseEntity.ok(MissionMapper.toResponse(missionService.completeMission(id)));
     }
 
+    @Operation(summary = "Cancela uma missão", description = "Remove a missão correspondente ao ID informado.")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> cancelMission(@PathVariable Long id) {
         missionService.cancelMission(id);
@@ -93,6 +101,7 @@ public class MissionController {
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(summary = "Atualiza uma missão", description = "Atualiza os dados da missão correspondente ao ID informado.")
     @PutMapping("/{id}")
     public ResponseEntity<MissionResponse> updateMission(@PathVariable Long id,
             @Valid @RequestBody MissionRequest mis) {
