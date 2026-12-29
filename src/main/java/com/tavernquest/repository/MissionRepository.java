@@ -10,6 +10,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 public interface MissionRepository extends JpaRepository<Mission, Long>{
-    List<Mission> findByAdventurer_Id(Long id);
+    Page<Mission> findByAdventurer_Id(Long id, Pageable pageable);
     Page<Mission> findByCompleted(boolean completed, Pageable pageable);
 }
