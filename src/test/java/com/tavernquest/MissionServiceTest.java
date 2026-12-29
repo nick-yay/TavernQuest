@@ -8,15 +8,17 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.never;
 
-import com.tavernquest.exception.MissionAlreadyCompletedException;
+import com.tavernquest.adventurer.AdvClass;
 import com.tavernquest.adventurer.Adventurer;
 import com.tavernquest.exception.MissionAlreadyCompletedException;
 import com.tavernquest.exception.MissionNotFoundException;
@@ -95,5 +97,28 @@ class MissionServiceTest {
         assertThrows(MissionNotFoundException.class, () -> missionService.cancelMission(id));
 
         verify(missionRepository, never()).delete(any(Mission.class));
+    }
+
+    @Test
+    void completeMission_setCompletedTrueAndUpdateAdventurerStats(){
+        Long id = 1L;
+
+        Adventurer adventurer = new Adventurer("Legolas", AdvClass.ARCHER);
+        Mission mission = new Mission(
+            "Kill Sauron",
+            "Destroy the One Ring and kill his master",
+            150,
+            200,
+            adventurer
+        );
+
+        when(missionRepository.findById(id)).thenReturn(Optional.of(mission));
+        
+        Mission completedMission = missionService.completeMission(id);
+
+        assertTrue(completedMission.isCompleted());
+        assertEquals(2, adventurer.getLevel());
+        assertEquals(50, adventurer.getExperience());
+        assertEquals(300, adventurer.getGold());
     }
 }

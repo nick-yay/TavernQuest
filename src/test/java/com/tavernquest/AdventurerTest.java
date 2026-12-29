@@ -3,14 +3,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
 import com.tavernquest.adventurer.AdvClass;
 import com.tavernquest.adventurer.Adventurer;
+import com.tavernquest.exception.MissionAlreadyCompletedException;
 import com.tavernquest.mission.Mission;
-import com.tavernquest.repository.MissionRepository;
-import com.tavernquest.service.MissionService;
-@SpringBootTest
 class AdventurerTest {
 
     @Test
@@ -31,7 +28,7 @@ class AdventurerTest {
 
         mission.complete();
 
-        assertThrows(IllegalStateException.class, () -> mission.complete());
+        assertThrows(MissionAlreadyCompletedException.class, () -> mission.complete());
     }
 
     @Test
@@ -94,7 +91,20 @@ class AdventurerTest {
         mission.complete();
 
         assertEquals(150, adventurer.getGold());
-        assertThrows(IllegalStateException.class, () -> mission.complete());
+        assertThrows(MissionAlreadyCompletedException.class, () -> mission.complete());
         assertEquals(150, adventurer.getGold());
     }
+    @Test
+	void contextLoads() {
+	}
+
+	@Test
+	void shouldLevelUpWhenGainingExperience(){
+		Adventurer adventurer = new Adventurer("Patolino", AdvClass.WIZARD);
+
+		adventurer.gainExperience(150);
+
+		assertEquals(2, adventurer.getLevel());
+		assertEquals(50, adventurer.getExperience());
+	}
 }
