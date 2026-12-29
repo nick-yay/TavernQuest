@@ -1,5 +1,6 @@
 package com.tavernquest.controller;
 
+import com.tavernquest.mapper.MissionMapper;
 import java.net.URI;
 import java.util.List;
 
@@ -47,6 +48,7 @@ public class MissionController {
                 .getMissions(completed, pageable)
                 .map(MissionMapper::toResponse);
 
+
         return ResponseEntity.ok(missions);
     }
 
@@ -68,7 +70,6 @@ public class MissionController {
                 missionRequest.goldReward(),
                 missionRequest.adventurerId()
         );
-
         URI uri = ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{id}")
