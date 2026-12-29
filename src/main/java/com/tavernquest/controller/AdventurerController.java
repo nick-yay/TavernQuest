@@ -9,6 +9,8 @@ import com.tavernquest.mapper.MissionMapper;
 import com.tavernquest.service.AdventurerService;
 import com.tavernquest.service.MissionService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 import org.springframework.data.web.PageableDefault;
@@ -22,6 +24,7 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+@Tag(name = "Adventurers", description = "Criação e gerenciamento de aventureiros")
 @RestController
 @RequestMapping("/api/adventurers")
 public class AdventurerController {
@@ -37,6 +40,7 @@ public class AdventurerController {
         this.missionService = missionService;
     }
 
+    @Operation(summary = "Lista aventureiros", description = "Retorna os aventureiros cadastrados de forma paginada.")
     @GetMapping
     public ResponseEntity<Page<AdventurerResponse>> getAllAdventurers(@PageableDefault(size = 10) Pageable pageable) {
 
@@ -47,6 +51,7 @@ public class AdventurerController {
         return ResponseEntity.ok(adventurers);
     }
 
+    @Operation(summary = "Lista missões de um aventureiro", description = "Retorna as missões associadas ao aventureiro informado pelo ID.")
     @GetMapping("/{id}/missions")
     public ResponseEntity<List<MissionResponse>> getMissions(
             @PathVariable Long id) {
@@ -68,6 +73,7 @@ public class AdventurerController {
         return ResponseEntity.ok(missions);
     }
 
+    @Operation(summary = "Cria um aventureiro", description = "Cadastra um novo aventureiro com os dados enviados na requisição.")
     @PostMapping
     public ResponseEntity<AdventurerResponse> postAdventurer(
             @RequestBody @Valid AdventurerRequest adventurerRequest) {
@@ -90,11 +96,13 @@ public class AdventurerController {
                 .body(AdventurerMapper.toResponse(createdAdventurer));
     }
 
+    @Operation(summary = "Verifica o status da API", description = "Retorna uma mensagem indicando que a API está em execução.")
     @GetMapping("/status")
     public String getApiStatus() {
         return "TavernQuest API is running!";
     }
 
+    @Operation(summary = "Busca um aventureiro pelo ID", description = "Retorna os dados do aventureiro correspondente ao ID informado.")
     @GetMapping("/{id}")
     public ResponseEntity<AdventurerResponse> getAdventurerById(
             @PathVariable Long id) {
@@ -104,6 +112,7 @@ public class AdventurerController {
         return ResponseEntity.ok(AdventurerMapper.toResponse(adventurer));
     }
 
+    @Operation(summary = "Atualiza um aventureiro", description = "Atualiza os dados do aventureiro correspondente ao ID informado.")
     @PutMapping("/{id}")
     public ResponseEntity<AdventurerResponse> updateAdventurer(
             @PathVariable Long id,
@@ -120,6 +129,7 @@ public class AdventurerController {
         return ResponseEntity.ok(AdventurerMapper.toResponse(updatedAdventurer));
     }
 
+    @Operation(summary = "Exclui um aventureiro", description = "Remove o aventureiro correspondente ao ID informado.")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteAdventurer(
             @PathVariable Long id) {
