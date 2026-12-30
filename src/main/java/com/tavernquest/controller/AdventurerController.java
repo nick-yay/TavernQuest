@@ -24,6 +24,9 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import com.tavernquest.dto.MissionSummaryResponse;
+import com.tavernquest.mapper.MissionSummaryMapper;
+
 @Tag(name = "Adventurers", description = "Criação e gerenciamento de aventureiros")
 @RestController
 @RequestMapping("/api/adventurers")
@@ -40,6 +43,13 @@ public class AdventurerController {
         this.missionService = missionService;
     }
 
+    @Operation(summary = "Sumario de missões", description = "Retorna a quantidade de missões pendentes, concluidas e o total")
+    @GetMapping("/{id}/mission-summary")
+    public ResponseEntity<MissionSummaryResponse> getMissionSummary(@PathVariable Long id){
+        return ResponseEntity.ok(MissionSummaryMapper.toResponse((missionService.missionSummary(id))));
+    }
+
+
     @Operation(summary = "Lista aventureiros", description = "Retorna os aventureiros cadastrados de forma paginada.")
     @GetMapping
     public ResponseEntity<Page<AdventurerResponse>> getAllAdventurers(@PageableDefault(size = 10) Pageable pageable) {
@@ -54,10 +64,10 @@ public class AdventurerController {
     @Operation(summary = "Lista missões de um aventureiro", description = "Retorna as missões associadas ao aventureiro informado pelo ID.")
     @GetMapping("/{id}/missions")
     public ResponseEntity<Page<MissionResponse>> getMissions(
-            @PathVariable Long id, @PageableDefault(size = 10) Pageable pageable) {
+            @PathVariable Long id, @PageableDefault(size = 10) Pageable pageable, @RequestParam(value = "completed",required = false) Boolean completed) {
 
         Page<MissionResponse> missions = missionService
-                .getMissionsByAdventurerId(id, pageable)
+                .getMissionsByAdventurerId(id, pageable, completed)
                 .map(mis -> new MissionResponse(
                         mis.getId(),
                         mis.getName(),
