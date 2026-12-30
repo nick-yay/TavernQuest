@@ -1,5 +1,6 @@
 package com.tavernquest.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -11,8 +12,12 @@ import com.tavernquest.exception.MissionNotFoundException;
 import com.tavernquest.mission.Mission;
 import com.tavernquest.repository.AdventurerRepository;
 import com.tavernquest.repository.MissionRepository;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+
+import com.tavernquest.dto.MissionSummaryResponse;
+
 import jakarta.transaction.Transactional;
 
 @Service
@@ -110,5 +115,21 @@ public class MissionService {
             throw new MissionAlreadyCompletedException("Cannot cancel a mission that's already completed");
         }
         missionRepository.delete(mission);
+    }
+    
+    public int[] missionSummary (Long adventurerId){
+        int[] summary = new int[3];
+
+        if (!adventurerRepository.existsById(adventurerId)){
+            throw new AdventurerNotFoundException("Adventurer not found with id: " + adventurerId);
+        }
+
+        List<Mission> missions = missionRepository.findByAdventurer_Id(adventurerId);
+
+        for (Mission m : missions){
+            summary[m.isCompleted() ? 0 : 1]++;
+            summary[2]++;
+        }
+        return summary;
     }
 }

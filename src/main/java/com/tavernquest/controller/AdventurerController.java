@@ -24,6 +24,9 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import com.tavernquest.dto.MissionSummaryResponse;
+import com.tavernquest.mapper.MissionSummaryMapper;
+
 @Tag(name = "Adventurers", description = "Criação e gerenciamento de aventureiros")
 @RestController
 @RequestMapping("/api/adventurers")
@@ -39,6 +42,13 @@ public class AdventurerController {
         this.adventurerService = adventurerService;
         this.missionService = missionService;
     }
+
+    @Operation(summary = "Sumario de missões", description = "Retorna a quantidade de missões pendentes, concluidas e o total")
+    @GetMapping("/{id}/mission-summary")
+    public ResponseEntity<MissionSummaryResponse> getMissionSummary(@PathVariable Long id){
+        return ResponseEntity.ok(MissionSummaryMapper.toResponse((missionService.missionSummary(id))));
+    }
+
 
     @Operation(summary = "Lista aventureiros", description = "Retorna os aventureiros cadastrados de forma paginada.")
     @GetMapping

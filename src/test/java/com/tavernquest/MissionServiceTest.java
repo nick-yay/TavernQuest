@@ -1,5 +1,7 @@
 package com.tavernquest;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -286,5 +288,56 @@ class MissionServiceTest {
         assertEquals(0, adventurer.getExperience());
         assertEquals(2, adventurer.getLevel());
         assertEquals(150, adventurer.getGold());
+    }
+    @Test
+    void missionSummary_countsCompletedPendingAndTotalCorrectly(){
+        Long id = 1L;
+        Long mis1 = 2L;
+        Adventurer adventurer = new Adventurer("Aragorn", AdvClass.WARRIOR);
+
+        when(adventurerRepository.findById(id)).thenReturn(Optional.of(adventurer));
+        when(missionRepository.save(any(Mission.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(adventurerRepository.existsById(id)).thenReturn(true);
+        
+        Mission mission1 = missionService.createMission(
+            "Walk the dog",
+            "Try going to the park with him",
+            100,
+            50,
+            id
+        );
+
+        when(missionRepository.findById(mis1)).thenReturn(Optional.of(mission1));
+
+        Mission mission2 = missionService.createMission(
+            "Walk the dog",
+            "Try going to the park with him",
+            100,
+            50,
+            id
+        );
+
+        Mission mission3 = missionService.createMission(
+            "Walk the dog",
+            "Try going to the park with him",
+            100,
+            50,
+            id
+        );
+
+        List<Mission> missions = new ArrayList<>();
+        missions.add(mission1);
+        missions.add(mission2);
+        missions.add(mission3);
+
+        when(missionRepository.findByAdventurer_Id(id)).thenReturn(missions);
+
+        missionService.completeMission(mis1);
+
+        int[] summary = missionService.missionSummary(id);
+
+        assertEquals(1, summary[0]);
+        assertEquals(2, summary[1]);
+        assertEquals(3, summary[2]);
     }
 }

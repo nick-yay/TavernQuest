@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.tavernquest.adventurer.Adventurer;
 import com.tavernquest.exception.AdventurerNotFoundException;
+import com.tavernquest.mission.Mission;
 import com.tavernquest.repository.AdventurerRepository;
 
 import jakarta.transaction.Transactional;
