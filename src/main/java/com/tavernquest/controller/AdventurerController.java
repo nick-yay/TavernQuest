@@ -64,10 +64,10 @@ public class AdventurerController {
     @Operation(summary = "Lista missões de um aventureiro", description = "Retorna as missões associadas ao aventureiro informado pelo ID.")
     @GetMapping("/{id}/missions")
     public ResponseEntity<Page<MissionResponse>> getMissions(
-            @PathVariable Long id, @PageableDefault(size = 10) Pageable pageable) {
+            @PathVariable Long id, @PageableDefault(size = 10) Pageable pageable, @RequestParam(value = "completed",required = false) Boolean completed) {
 
         Page<MissionResponse> missions = missionService
-                .getMissionsByAdventurerId(id, pageable)
+                .getMissionsByAdventurerId(id, pageable, completed)
                 .map(mis -> new MissionResponse(
                         mis.getId(),
                         mis.getName(),

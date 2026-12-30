@@ -16,8 +16,6 @@ import com.tavernquest.repository.MissionRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-import com.tavernquest.dto.MissionSummaryResponse;
-
 import jakarta.transaction.Transactional;
 
 @Service
@@ -79,12 +77,14 @@ public class MissionService {
         return mission;
     }
 
-    public Page<Mission> getMissionsByAdventurerId(Long id, Pageable pageable){
+    public Page<Mission> getMissionsByAdventurerId(Long id, Pageable pageable, Boolean completed){
         if (!adventurerRepository.existsById(id)){
             throw new AdventurerNotFoundException("Adventurer not found with id:" + id);
         }
-
-        return missionRepository.findByAdventurer_Id(id, pageable);
+        if (completed == null){
+            return missionRepository.findByAdventurer_Id(id, pageable);
+        }
+        return missionRepository.findByCompletedAndAdventurer_Id(id, pageable, completed);
     }
 
     @Transactional

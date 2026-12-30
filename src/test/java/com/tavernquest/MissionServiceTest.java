@@ -19,6 +19,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.never;
 import org.mockito.invocation.Invocation;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import com.tavernquest.adventurer.AdvClass;
 import com.tavernquest.adventurer.Adventurer;
@@ -298,7 +302,7 @@ class MissionServiceTest {
         when(adventurerRepository.findById(id)).thenReturn(Optional.of(adventurer));
         when(missionRepository.save(any(Mission.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(adventurerRepository.existsById(id)).thenReturn(true);
-        
+
         Mission mission1 = missionService.createMission(
             "Walk the dog",
             "Try going to the park with him",
@@ -340,4 +344,52 @@ class MissionServiceTest {
         assertEquals(2, summary[1]);
         assertEquals(3, summary[2]);
     }
+
+    @Test
+    void findByAdventurerId_filterCompletedMissions(){
+        Long id = 1L;
+        Long mis1 = 2L;
+        Adventurer adventurer = new Adventurer("Aragorn", AdvClass.WARRIOR);
+
+        when(adventurerRepository.findById(id)).thenReturn(Optional.of(adventurer));
+        when(missionRepository.save(any(Mission.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(adventurerRepository.existsById(id)).thenReturn(true);
+
+        Mission mission1 = missionService.createMission(
+            "Walk the dog",
+            "Try going to the park with him",
+            100,
+            50,
+            id
+        );
+
+        when(missionRepository.findById(mis1)).thenReturn(Optional.of(mission1));
+
+        Mission mission2 = missionService.createMission(
+            "Walk the dog",
+            "Try going to the park with him",
+            100,
+            50,
+            id
+        );
+
+        Mission mission3 = missionService.createMission(
+            "Walk the dog",
+            "Try going to the park with him",
+            100,
+            50,
+            id
+        );
+
+        missionService.completeMission(mis1);
+
+        Pageable pageable = PageRequest.ofSize(10);
+
+        when(missionRepository.findByCompletedAndAdventurer_Id(id, pageable, true)).thenReturn(new PageImpl<>(List.of(mission1)));
+
+        List<Mission> missions = missionService.getMissionsByAdventurerId(id, pageable, true).getContent();
+
+        assertEquals(1, missions.size());
+    }
+
 }
