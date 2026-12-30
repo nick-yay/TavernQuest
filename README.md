@@ -7,8 +7,7 @@ API REST para gerenciar aventureiros e missões de um RPG. O backend usa Java 21
 - Java 21
 - Maven Wrapper (`mvnw` / `mvnw.cmd`)
 - PostgreSQL
-
-Para executar com Docker Compose, também é necessário ter Docker Desktop com Docker Compose disponível.
+- Docker Desktop com Docker Compose, para executar em containers
 
 ## Executar com PostgreSQL
 
@@ -22,9 +21,9 @@ Não versione credenciais reais. Use variáveis de ambiente ou um arquivo local 
 
 ## Banco de dados e migrations
 
-O Flyway aplica as migrations SQL durante a inicialização da aplicação. Os arquivos ficam em `src/main/resources/db/migration` e seguem o padrão `V1__descricao.sql`, `V2__descricao.sql` e assim por diante. Depois que uma migration foi aplicada, crie outra versão para mudanças futuras; não altere uma migration já aplicada.
+O Flyway aplica as migrations SQL durante a inicialização da aplicação. Os arquivos ficam em `src/main/resources/db/migration` e seguem o padrão `V1__descricao.sql`, `V2__descricao.sql` e assim por diante.
 
-O Hibernate usa `ddl-auto=validate` para conferir se as entidades correspondem ao schema. Em um banco vazio, a migration inicial cria as tabelas. Em um banco que já tinha tabelas antes da adoção do Flyway, confira a configuração de baseline e valide o schema existente antes de iniciar a aplicação.
+Depois que uma migration foi aplicada, crie outra versão para mudanças futuras; não altere uma migration já aplicada. O Hibernate usa `ddl-auto=validate` para conferir se as entidades correspondem ao schema.
 
 ## Executar com Docker Compose
 
@@ -68,10 +67,11 @@ No Swagger UI, expanda uma rota, clique em **Try it out**, preencha os parâmetr
 | GET | `/api/adventurers/status` | Verifica se a API está ativa |
 | GET | `/api/adventurers` | Lista aventureiros; aceita paginação e ordenação |
 | GET | `/api/adventurers/{id}` | Busca um aventureiro |
-| GET | `/api/adventurers/{id}/missions` | Lista missões do aventureiro |
+| GET | `/api/adventurers/{id}/missions` | Lista as missões do aventureiro; aceita paginação e ordenação |
+| GET | `/api/adventurers/{id}/mission-summary` | Retorna o total de missões, quantas foram concluídas e quantas estão pendentes |
 | POST | `/api/adventurers` | Cria um aventureiro |
 | PUT | `/api/adventurers/{id}` | Atualiza nome e classe |
-| DELETE | `/api/adventurers/{id}` | Exclui aventureiro e suas missões associadas |
+| DELETE | `/api/adventurers/{id}` | Exclui o aventureiro e suas missões associadas |
 
 Exemplo de criação:
 
@@ -105,13 +105,19 @@ Exemplo de criação:
 }
 ```
 
-O endpoint de listagem aceita parâmetros como:
+Exemplo de listagem com filtro, paginação e ordenação:
 
 ```text
 /api/missions?completed=false&page=0&size=10&sort=goldReward,desc
 ```
 
 `completed` pode ser `true` ou `false`. As páginas começam em `0`.
+
+As missões de um aventureiro também aceitam paginação:
+
+```text
+/api/adventurers/1/missions?page=0&size=10
+```
 
 ## Erros
 
